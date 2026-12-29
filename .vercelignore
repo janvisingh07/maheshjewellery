@@ -1,0 +1,10 @@
+data/
+.env*
+*.sqlite*
+*.jsonl
+.git/
+dist/
+public/model-*.jpg
+public/hero.jpg
+public/pieces.jpg
+public/slides.jpg

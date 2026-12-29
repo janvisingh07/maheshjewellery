@@ -1,4 +1,8 @@
-﻿let inventory=[]
+﻿const cataloguePreview=Boolean(document.querySelector('meta[name="store-preview"]'))
+let inventory=[]
+function previewNotice(){
+ main.innerHTML='<section><h2>Catalogue Preview</h2><p>Ordering and tracking will open when the shop launches.</p><a class="btn" href="#collections">Continue browsing</a></section>'
+}
 const defaultShop={phone:'919024962067',address:'',hours:'',maps:'',instagram:'',facebook:'',shipping:0,live:false}
 function safe(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 async function send(route,data){
@@ -8,6 +12,12 @@ async function send(route,data){
  return d
 }
 async function loadShop(){
+ if(cataloguePreview){
+  inventory=prices.map((price,id)=>({id,price,stock:10}))
+  Object.assign(shop,defaultShop,{phone:''})
+  $('footer p').textContent='Catalogue preview · Illustrative designs and sample prices'
+  return
+ }
  const r=await fetch('/api/catalog')
  if(!r.ok)throw Error('Catalogue unavailable')
  const d=await r.json()
@@ -58,3 +68,4 @@ function tracking(){
  }catch(err){result.textContent=err.message}
  }
 }
+

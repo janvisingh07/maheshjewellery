@@ -69,7 +69,11 @@ function lines(){
 const total=()=>price(lines().reduce((n,l)=>n+l.sum,0))
 function bag(){
  modal.innerHTML='<button class="close" aria-label="Close">×</button><h2>Shopping Bag</h2>'+lines().map(l=>`<div class="line">${pic(l.i)}<div>${l.title}<p><button data-key="${l.k}" data-step="-1">−</button> ${l.q} <button data-key="${l.k}" data-step="1">+</button>　${price(l.sum)}</p></div></div>`).join('')+(lines().length?`<h3>Estimated total　${total()}</h3><a class="btn" href="#checkout">Checkout</a>`:'<p>Your bag is empty.</p><a class="btn" href="#collections">Browse Collection</a>')
- modal.onclick=e=>{
+ if(cataloguePreview&&lines().length){
+ const link=modal.querySelector('a[href="#checkout"]')
+ if(link){link.href='#collections';link.textContent='Continue browsing'}
+}
+modal.onclick=e=>{
  const {key,step}=e.target.dataset
  if(key){if(!(cart[key]+=Number(step)))delete cart[key];save();if(location.hash==='#checkout')orderForm();bag()}
  if(e.target.closest('a,.close'))modal.close()
@@ -171,6 +175,11 @@ function render(){
  else if(page==='guide'||page==='bridal')jewelJournal(page)
  else if(Object.hasOwn(guides,page))story(false)
  else home()
+ if(cataloguePreview){
+  if(['checkout','track'].includes(page))previewNotice()
+  if(page==='contact')main.innerHTML='<section><h2>Contact Mahesh Jewellers</h2><p>Shop details and enquiries will open at launch.</p><a class="btn" href="#collections">View the collection</a></section>'
+  if($('#buy')){$('#buy').hidden=true;$('#buy').closest('article').lastElementChild.textContent='Catalogue preview · Orders open at launch'}
+ }
  observer.disconnect()
  main.querySelectorAll('.reading article,.grid a,.intro,.story').forEach(el=>observer.observe(el))
  window.scrollTo(0,0)
@@ -195,4 +204,5 @@ loadShop().then(()=>{
  main.textContent='Store unavailable. Please refresh the page.'
  console.error(err)
 })
+
 

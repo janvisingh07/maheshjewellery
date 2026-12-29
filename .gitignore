@@ -12,3 +12,6 @@ public/hero.jpg
 public/slides.jpg
 public/pieces.jpg
 
+
+.vercel/
+dist/
