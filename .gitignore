@@ -1,0 +1,14 @@
+enquiries.jsonl
+
+data/
+.env
+*.sqlite*
+
+
+.env.*
+node_modules/
+public/model-*.jpg
+public/hero.jpg
+public/slides.jpg
+public/pieces.jpg
+

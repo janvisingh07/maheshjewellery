@@ -1,0 +1,12 @@
+﻿const {DatabaseSync,backup}=require('node:sqlite')
+const fs=require('node:fs'),path=require('node:path')
+const dir=path.resolve(process.env.DATA_DIR||path.join(__dirname,'data'))
+const db=new DatabaseSync(path.join(dir,'shop.sqlite'),{readOnly:true})
+const target=path.join(dir,'backups','store-'+Date.now()+'.sqlite')
+fs.mkdirSync(path.dirname(target),{recursive:true})
+backup(db,target).then(()=>{
+ const copy=new DatabaseSync(target,{readOnly:true})
+ if(copy.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('Backup integrity check failed')
+ copy.close()
+ console.log('Verified backup',target)
+}).catch(e=>{console.error(e);process.exitCode=1}).finally(()=>db.close())

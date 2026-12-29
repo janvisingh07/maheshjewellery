@@ -1,0 +1,11 @@
+*
+!package.json
+!server.js
+!backup.js
+!store.js
+!public/
+!public/*.html
+!public/*.css
+!public/*.js
+!public/look*.jpg
+!public/royal*.jpg
