@@ -1,3 +1,4 @@
+delete process.env.POSTGRES_URL
 delete process.env.DATABASE_URL
 delete process.env.VERCEL
 ﻿const assert=require('node:assert/strict')

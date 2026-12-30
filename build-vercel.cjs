@@ -1,5 +1,5 @@
 const fs=require('node:fs')
-if(!process.env.DATABASE_URL||!process.env.ADMIN_KEY||process.env.ADMIN_KEY.length<24){
+if(!(process.env.POSTGRES_URL||process.env.DATABASE_URL)||!process.env.ADMIN_KEY||process.env.ADMIN_KEY.length<24){
  throw Error('Configure DATABASE_URL and ADMIN_KEY before deploying the shop')
 }
 fs.mkdirSync('dist/web',{recursive:true})

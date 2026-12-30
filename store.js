@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const dir=path.resolve(process.env.DATA_DIR||path.join(__dirname,'data'))
 const env=process.env
-const remote=Boolean(env.DATABASE_URL)
+const remote=Boolean((env.POSTGRES_URL||env.DATABASE_URL))
 const local=!remote&&!env.VERCEL&&(!env.HOST||env.HOST==='127.0.0.1')
 if(env.VERCEL&&!remote)throw Error('DATABASE_URL required')
 if(!remote)fs.mkdirSync(dir,{recursive:true})
@@ -160,7 +160,7 @@ async function api(req,res){
  return send({saved:true})
  }
  send({},404)
- }catch(e){send({error:e.status?e.message:'Request failed'},e.status||(e instanceof SyntaxError?400:500))}
+ }catch(e){if(!e.status&&env.VERCEL)console.error('Store failure',e.name,e.code,e.routine,e.cause?.code,e.stack?.split('\n').filter(line=>line.startsWith('    at ')).slice(0,3));send({error:e.status?e.message:'Request failed'},e.status||(e instanceof SyntaxError?400:500))}
 }
 module.exports=api
 

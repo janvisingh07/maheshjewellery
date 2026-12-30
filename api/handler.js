@@ -1,6 +1,6 @@
 const {Readable}=require('node:stream')
 module.exports=async function handler(req,res){
- if(!process.env.DATABASE_URL||!process.env.ADMIN_KEY||process.env.ADMIN_KEY.length<24){
+ if(!(process.env.POSTGRES_URL||process.env.DATABASE_URL)||!process.env.ADMIN_KEY||process.env.ADMIN_KEY.length<24){
   res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'})
   return res.end(JSON.stringify({error:'Store configuration incomplete'}))
  }
