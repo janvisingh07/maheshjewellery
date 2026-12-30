@@ -1,6 +1,12 @@
 {
  "framework": null,
- "buildCommand": "node preview.cjs",
- "outputDirectory": "dist",
- "headers": [{"source": "/(.*)", "headers": [{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]
+ "buildCommand": "node build-vercel.cjs",
+ "outputDirectory": "dist/web",
+ "rewrites": [
+  {"source":"/admin","destination":"/admin.html"},
+  {"source":"/enquire","destination":"/api/handler?route=enquire"},
+  {"source":"/api/:action(catalog|order|track)","destination":"/api/handler?route=api/:action"},
+  {"source":"/api/admin/:action","destination":"/api/handler?route=api/admin/:action"}
+ ],
+ "headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"same-origin"}]}]
 }

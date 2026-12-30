@@ -9,3 +9,5 @@
 !public/*.js
 !public/look*.jpg
 !public/royal*.jpg
+
+!database.js

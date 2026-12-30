@@ -1,1 +1,1 @@
-{"name":"mahesh-jewellers","private":true,"engines":{"node":">=24"},"scripts":{"start":"node --env-file-if-exists=.env server.js","test":"node verify.js","backup":"node --env-file-if-exists=.env backup.js"}}
+{"name":"mahesh-jewellers","private":true,"engines":{"node":">=24"},"scripts":{"start":"node --env-file-if-exists=.env server.js","test":"node verify.js","backup":"node --env-file-if-exists=.env backup.js"},"dependencies":{"pg":"^8.23.1"}}

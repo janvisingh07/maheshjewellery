@@ -1,3 +1,5 @@
+delete process.env.DATABASE_URL
+delete process.env.VERCEL
 ﻿const assert=require('node:assert/strict')
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mjqa-'))
