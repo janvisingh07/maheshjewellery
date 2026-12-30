@@ -193,3 +193,4 @@ h1{background-size:200% 100%;animation:gild 2s ease-out both}
 button:disabled{opacity:.55;cursor:default}
 main strong{overflow-wrap:anywhere}
 @media(max-width:540px){.management header{font-size:14px}.management form{padding:15px}}
+.management [hidden]{display:none!important}

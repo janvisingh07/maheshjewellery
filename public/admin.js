@@ -2,7 +2,32 @@
 const $=s=>document.querySelector(s)
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const notice=$('#notice'),desk=$('#desk')
+
+const preview=location.hash==='#preview'
+const sample={
+ products:[{id:1,name:'Pearl Necklace',price:2499,stock:10},{id:2,name:'Gold Plated Earrings',price:799,stock:6}],
+ orders:[{test:true,name:'Demo Customer',total:2499,status:'Confirmed',method:'offline',id:'DEMO-01',created:Date.now(),phone:'98XXXXXX00',address:'Sample address',pin:'110001',items:[{name:'Pearl Necklace',q:1,finish:'Gold',price:2499}],shipping:0,next:['Dispatched','Cancelled']}],
+ messages:[{name:'Demo Customer',phone:'98XXXXXX00',date:Date.now(),message:'Is this necklace available in silver?'}],
+ shop:{hours:'10 AM ? 7 PM'},gateway:false
+}
+function previewRequest(route,data){
+ const order=sample.orders[0]
+ if(route==='list')return sample
+ if(route==='shop')sample.shop=data
+ if(route==='product')Object.assign(sample.products.find(p=>p.id===data.id),{stock:data.stock,price:data.price})
+ if(route==='received'){
+  order.paid=true
+  order.receivedAt=Date.now()
+  order.next=order.status==='Dispatched'?['Delivered']:['Dispatched']
+ }
+ if(route==='status'){
+  order.status=data.status
+  order.next=data.status==='Dispatched'&&order.paid?['Delivered']:[]
+  if(data.status==='Cancelled')sample.products[0].stock++
+ }
+}
 async function request(route,data={}){
+ if(preview)return previewRequest(route,data)
  const response=await fetch('/api/admin/'+route,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)})
  const result=await response.json()
  if(!response.ok)throw Error(result.error||'Could not save')
@@ -35,7 +60,7 @@ async function act(fn){
  try{await fn();await refresh();notice.textContent='Up to date'}catch(e){notice.textContent=e.message;notice.scrollIntoView({block:'center'})}
 }
 $('#login').onsubmit=e=>{e.preventDefault();key=$('#login input').value.trim();e.target.reset();act(()=>{})}
-$('#logout').onclick=()=>location.reload()
+$('#logout').onclick=()=>{if(preview)location.hash='';else location.reload()}
 desk.onclick=e=>{
  const {id,status,receipt}=e.target.dataset
  if(receipt&&confirm('Confirm you have received the full amount for this order?'))act(()=>request('received',{id:receipt}))
@@ -50,3 +75,12 @@ desk.onsubmit=e=>{
  act(()=>request(e.target.dataset.route,data))
 }
 
+
+if(preview){
+ $('#preview').hidden=true
+ $('#demoNote').hidden=false
+ $('#logout').textContent='Admin sign in'
+ act(()=>{})
+}
+
+window.addEventListener('hashchange',()=>location.reload())
