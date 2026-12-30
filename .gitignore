@@ -7,10 +7,6 @@ data/
 
 .env.*
 node_modules/
-public/model-*.jpg
-public/hero.jpg
-public/slides.jpg
-public/pieces.jpg
 
 
 .vercel/
