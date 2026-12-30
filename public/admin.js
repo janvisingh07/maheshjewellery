@@ -1,4 +1,4 @@
-﻿let key=''
+﻿let key=sessionStorage.getItem('adminSession')||''
 const $=s=>document.querySelector(s)
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const notice=$('#notice'),desk=$('#desk')
@@ -26,10 +26,26 @@ function previewRequest(route,data){
   if(data.status==='Cancelled')sample.products[0].stock++
  }
 }
-async function request(route,data={}){
+let timer
+function lock(){
+ clearTimeout(timer)
+ key=''
+ sessionStorage.removeItem('adminSession')
+ desk.replaceChildren()
+ desk.hidden=true
+ $('#login').hidden=false
+ $('#logout').hidden=true
+ $('#preview').hidden=false
+}
+async function request(route,data={},credential=key){
  if(preview)return previewRequest(route,data)
- const response=await fetch('/api/admin/'+route,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const response=await fetch('/api/admin/'+route,{method:'POST',headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},body:JSON.stringify(data)})
  const result=await response.json()
+ if(response.status===401)lock()
+ if(response.ok&&route!=='logout'){
+  clearTimeout(timer)
+  timer=setTimeout(()=>{lock();notice.textContent='Session expired.'},900000)
+ }
  if(!response.ok)throw Error(result.error||'Could not save')
  return result
 }
@@ -38,7 +54,7 @@ function input(name,value,type='text'){
 }
 async function refresh(){
  const {products,orders,messages,shop,gateway}=await request('list')
- $('#login').hidden=true;desk.hidden=false
+ $('#login').hidden=true;desk.hidden=false;$('#logout').hidden=false;$('#preview').hidden=true
  desk.innerHTML=`<button class="btn" id="refresh">Refresh</button>
  <h3>Orders (${orders.length})</h3>
  ${orders.map(o=>`<article><strong>${(o.test?"TEST · ":"")+esc(o.name)} · ₹${o.total} · ${o.status} · ${o.paid?'Paid':o.method==='online'?'Online payment pending':'Pay on delivery'}</strong>
@@ -59,8 +75,21 @@ async function act(fn){
  notice.textContent='Working…'
  try{await fn();await refresh();notice.textContent='Up to date'}catch(e){notice.textContent=e.message;notice.scrollIntoView({block:'center'})}
 }
-$('#login').onsubmit=e=>{e.preventDefault();key=$('#login input').value.trim();e.target.reset();act(()=>{})}
-$('#logout').onclick=()=>{if(preview)location.hash='';else location.reload()}
+$('#login').onsubmit=async e=>{
+ e.preventDefault()
+ const password=$('#login input').value.trim()
+ e.target.reset()
+ await act(async()=>{
+  const result=await request('login',{},password)
+  key=result.token
+  sessionStorage.setItem('adminSession',key)
+ })
+}
+$('#logout').onclick=async()=>{
+ if(preview){location.hash='';return}
+ try{await request('logout');lock();notice.textContent='Signed out'}
+ catch(e){notice.textContent=e.message}
+}
 desk.onclick=e=>{
  const {id,status,receipt}=e.target.dataset
  if(receipt&&confirm('Confirm you have received the full amount for this order?'))act(()=>request('received',{id:receipt}))
@@ -83,4 +112,6 @@ if(preview){
  act(()=>{})
 }
 
+if(!preview&&key)act(()=>{})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('hashchange',()=>location.reload())

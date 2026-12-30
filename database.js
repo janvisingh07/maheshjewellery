@@ -14,7 +14,7 @@ const db=pool?null:new (require('node:sqlite').DatabaseSync)(path.join(process.e
 
 // Keep customer data outside the public Supabase Data API schema.
 function privateTables(statement){
- return statement.replace(/\b(FROM|UPDATE|INTO|CREATE TABLE IF NOT EXISTS) (products|orders|messages|settings)\b/g,'$1 mahesh_store.$2')
+ return statement.replace(/\b(FROM|UPDATE|INTO|CREATE TABLE IF NOT EXISTS) (products|orders|messages|settings|admin_session)\b/g,'$1 mahesh_store.$2')
 }
 function sql(text){
  if(db)return db.prepare(text)

@@ -17,6 +17,7 @@ const {sql,transaction,initialize}=require('./database')
 const schema=`CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,name TEXT,price INTEGER,stock INTEGER);
 CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,created TEXT,status TEXT,total INTEGER,body TEXT,link TEXT,paid INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,date TEXT,name TEXT,phone TEXT,message TEXT);
+CREATE TABLE IF NOT EXISTS admin_session(id INTEGER PRIMARY KEY,token TEXT NOT NULL,expires BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY,body TEXT);`
 let ready
 const gateway=Boolean(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET)
@@ -102,7 +103,23 @@ async function api(req,res){
  const url=req.url.split('?')[0]
  if(req.method==='GET'&&url==='/api/catalog')return send(await catalog())
  if(req.method!=='POST'||req.headers['content-type']!=='application/json')return send({},415)
- if(url.startsWith('/api/admin/')&&req.headers.authorization!=='Bearer '+key)return send({error:'Invalid admin key'},401)
+ if(url.startsWith('/api/admin/')){
+  const now=Date.now(),expires=now+15*60*1000
+  const digest=token=>crypto.createHmac('sha256',key).update(token).digest('hex')
+  if(url==='/api/admin/login'){
+   if(req.headers.authorization!=='Bearer '+key)return send({error:'Invalid admin key'},401)
+   const token=crypto.randomBytes(32).toString('hex')
+   const claim=await sql('INSERT INTO admin_session(id,token,expires) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET token=excluded.token,expires=excluded.expires WHERE admin_session.expires<=?').run(digest(token),expires,now)
+   if(!claim.changes)return send({error:'An admin is already signed in. Sign out there or wait 15 minutes after the last action.'},409)
+   return send({token})
+  }
+  const token=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'')?.[1]
+  if(!token)return send({error:'Sign in required'},401)
+  const logout=url==='/api/admin/logout'
+  const updated=await sql('UPDATE admin_session SET expires=? WHERE id=1 AND token=? AND expires>?').run(logout?0:expires,digest(token),now)
+  if(!updated.changes)return send({error:'Session expired. Sign in again.'},401)
+  if(logout)return send({ok:true})
+ }
  let raw=''
  req.setEncoding('utf8')
  for await(const chunk of req){raw+=chunk;if(raw.length>10000)return send({},413)}

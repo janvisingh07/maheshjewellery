@@ -19,8 +19,9 @@ const api=require('./store')
 const http=require('node:http')
 const server=http.createServer(api)
 server.listen(0,'127.0.0.1',async()=>{
+ let session=process.env.ADMIN_KEY
  const request=async(url,data,expected=200,admin=false)=>{
- const response=await fetch('http://127.0.0.1:'+server.address().port+url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:admin?'Bearer '+process.env.ADMIN_KEY:''},body:JSON.stringify(data)})
+ const response=await fetch('http://127.0.0.1:'+server.address().port+url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:admin?'Bearer '+session:''},body:JSON.stringify(data)})
  const result=await response.json()
  assert.equal(response.status,expected,JSON.stringify(result))
  return result
@@ -29,6 +30,15 @@ server.listen(0,'127.0.0.1',async()=>{
  const admin=(route,b={},code=200)=>request('/api/admin/'+route,b,code,true)
  const stock=async()=> (await request('/api/catalog')).products[1].stock
  await request('/api/admin/list',{},401)
+ await admin('list',{},401)
+ const first=await admin('login')
+ await admin('login',{},409)
+ session=first.token
+ await admin('logout')
+ await admin('list',{},401)
+ session=process.env.ADMIN_KEY
+ session=(await admin('login')).token
+ console.log('PASS single admin login, blocked duplicate, logout and re-login')
  const c={phone:'0000000000',name:'QA'}
  await request('/enquire',{...c,message:'test'})
  await request('/enquire',{...c,message:' ',phone:'0'},400)
