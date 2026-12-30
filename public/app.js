@@ -162,7 +162,7 @@ function render(){
  const [page,id]=location.hash.slice(1).split('/')
  $('nav').className=''
  $('nav').innerHTML=Object.entries(pages).map(([k,t])=>`<a class="${k===(page||'home')?'current':''}" href="#${k}">${t}</a>`).join('')
- document.title=(guides[page]?.[0]||pages[page]||names[id]||'Rajputi Jewellery')+' | Mahesh Jewellers'
+ document.title=(!page||page==='home')?'Mahesh Jewellers | Rajputi Jewellery & Bridal Designs':(guides[page]?.[0]||pages[page]||names[id]||'Rajputi Jewellery')+' | Mahesh Jewellers'
  if(page==='product'&&ids.includes(Number(id)))product(+id)
  else if(page==='collections'||page==='search'){
  main.innerHTML='<section>'+motif+'<h2>Rajputi Jewellery</h2><input type="search" placeholder="Search by name or ornament…" aria-label="Search collection"><div id="results">'+grid(ids)+'</div></section>'

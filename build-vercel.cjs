@@ -4,5 +4,5 @@ if(!(process.env.POSTGRES_URL||process.env.DATABASE_URL)||!process.env.ADMIN_KEY
 }
 fs.mkdirSync('dist/web',{recursive:true})
 for(const name of fs.readdirSync('public')){
- if(/\.(html|js|css|jpg)$/.test(name))fs.copyFileSync('public/'+name,'dist/web/'+name)
+ if(['robots.txt','sitemap.xml'].includes(name)||/\.(html|js|css|jpg)$/.test(name))fs.copyFileSync('public/'+name,'dist/web/'+name)
 }
